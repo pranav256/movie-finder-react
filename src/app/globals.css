@@ -1,0 +1,222 @@
+/* Eidova Website Theme: draft-poster-exchange (Dark Exhibition Edition) */
+:root {
+  --site-background: #1e251f;
+  --site-ink: #edf1e6;
+  --site-surface: #28302a;
+  --site-surface-alt: #191f1a;
+  --site-muted: #bfccb8;
+  --site-rule: #899881;
+  --site-rule-subtle: rgba(137, 152, 129, 0.35);
+  --site-action: #d4f59b;
+  --site-action-ink: #243319;
+
+  --px-art-blue: #1836c1;
+  --px-art-acid: #d9ff76;
+  --px-art-pink: #f2a7d8;
+  --px-art-carbon: #19191c;
+  --px-art-stock: #ede9d6;
+
+  --rating-high: #d4f59b;
+  --rating-mid: #f6c453;
+  --rating-low: #f28b82;
+
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --site-gutter: clamp(1rem, 3.5vw, 3.5rem);
+  --content-max: 96rem;
+  --nav-height: 4.5rem;
+  --transition-fast: 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--site-background);
+  color: var(--site-ink);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+  border-radius: 0;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 0.125rem solid var(--site-action);
+  outline-offset: 0.125rem;
+}
+
+.appShell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--site-background);
+}
+
+.mainContent {
+  flex: 1;
+  padding-top: var(--nav-height);
+  padding-bottom: 4rem;
+}
+
+.topProgressTrack {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 0.1875rem;
+  z-index: 1000;
+  pointer-events: none;
+}
+
+.topProgressBar {
+  height: 100%;
+  transform-origin: left center;
+  background: var(--px-art-acid);
+  transition: transform 220ms ease, opacity 220ms ease;
+}
+
+.filterBar {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: 1.25rem var(--site-gutter) 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.filterGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.filterPill {
+  height: 2.15rem;
+  padding: 0 0.85rem;
+  border: 0.0625rem solid var(--site-rule);
+  background: var(--site-surface);
+  color: var(--site-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  transition: border-color var(--transition-fast),
+    background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.filterPill:hover {
+  border-color: var(--site-ink);
+  color: var(--site-ink);
+}
+
+.filterPill--active {
+  background: var(--site-action);
+  border-color: var(--site-action);
+  color: var(--site-action-ink);
+}
+
+.filterHint {
+  font-size: 0.78rem;
+  color: var(--site-muted);
+}
+
+.filterHint kbd {
+  padding: 0.1rem 0.38rem;
+  border: 0.0625rem solid var(--site-rule);
+  background: var(--site-surface);
+  color: var(--site-ink);
+  font-family: inherit;
+  font-size: 0.74rem;
+}
+
+.backToTopBtn {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 250;
+  width: 2.5rem;
+  height: 2.5rem;
+  background: var(--px-art-blue);
+  border: 0.0625rem solid var(--px-art-acid);
+  color: var(--px-art-acid);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--transition-fast), opacity var(--transition-fast);
+}
+
+.backToTopBtn:hover {
+  transform: translateY(-0.15rem);
+}
+
+.appFooter {
+  border-top: 0.125rem solid var(--site-ink);
+  padding: 1.5rem var(--site-gutter);
+  color: var(--site-muted);
+  font-size: 0.82rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: var(--content-max);
+  width: 100%;
+  margin: 0 auto;
+}
+
+.appFooter a {
+  color: var(--site-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+}
+
+.appFooter a:hover {
+  color: var(--site-action);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
