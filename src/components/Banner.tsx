@@ -76,36 +76,22 @@ export default function Banner({
 
   if (loading) {
     return (
-      <section className="exhibitionHero" aria-busy="true">
-        <div className="exhibitionCopy exhibitionCopy--skeleton">
-          <div className="skeletonLine skeletonLine--sm" />
-          <div className="skeletonLine skeletonLine--lg" />
-          <div className="skeletonLine skeletonLine--md" />
+      <section className="heroStage" aria-busy="true">
+        <div className="heroGrid">
+          <div className="heroPanel heroPanel--skeleton">
+            <div className="skeletonLine skeletonLine--lg" />
+            <div className="skeletonLine skeletonLine--md" />
+          </div>
+          <div className="heroMedia heroMedia--skeleton" />
         </div>
-        <div className="exhibitionMedia exhibitionMedia--skeleton" />
       </section>
     );
   }
 
   if (!movie) {
     return (
-      <section className="exhibitionHero exhibitionHero--compact">
-        <div className="exhibitionCopy">
-          <div className="exhibitionEdition">
-            <span>EDITION 01</span>
-            <span>EXHIBITION INDEX</span>
-          </div>
-          <h1 className="exhibitionTitle">Discover Films &amp; Series</h1>
-          <p className="exhibitionDesc">
-            Search the catalog, inspect ratings and cast, watch official
-            trailers, and check where to stream legally in India.
-          </p>
-        </div>
-        <div className="exhibitionStockPlate" aria-hidden="true">
-          <div className="stockStripe stockStripe--top" />
-          <div className="stockStripe stockStripe--bottom" />
-          <span className="stockCode">35MM / DIGITAL INDEX</span>
-        </div>
+      <section className="heroMinimal">
+        <h1 className="heroMinimalTitle">Browse</h1>
       </section>
     );
   }
@@ -120,73 +106,75 @@ export default function Banner({
   const saved = isInWatchlist(movie.id);
 
   return (
-    <section className="exhibitionHero">
-      <div className="exhibitionCopy">
-        <div className="exhibitionEdition">
-          <span>FEATURED SELECTION</span>
-          {year && <span>{year}</span>}
-          {rating && (
-            <span className="exhibitionRating">
-              <Star size={13} fill="currentColor" />
-              {rating} / 10
-            </span>
+    <section className="heroStage">
+      <div className="heroGrid">
+        <div className="heroPanel">
+          <div className="heroEdition">
+            <span>Featured</span>
+            {year && <span>{year}</span>}
+            {rating && (
+              <span className="heroRating">
+                <Star size={12} fill="currentColor" />
+                {rating}
+              </span>
+            )}
+          </div>
+
+          <h1 className="heroHeadline">{title}</h1>
+
+          {movie.overview && (
+            <p className="heroSubcopy">
+              {movie.overview.length > 180
+                ? `${movie.overview.slice(0, 177).trimEnd()}...`
+                : movie.overview}
+            </p>
           )}
-        </div>
 
-        <h1 className="exhibitionTitle">{title}</h1>
-
-        {movie.overview && (
-          <p className="exhibitionDesc">
-            {movie.overview.length > 200
-              ? `${movie.overview.slice(0, 197).trimEnd()}...`
-              : movie.overview}
-          </p>
-        )}
-
-        <div className="exhibitionActions">
-          <button
-            type="button"
-            className="exhibitionBtn exhibitionBtn--primary"
-            onClick={() => onSelectMovie(movie)}
-          >
-            <Info size={16} />
-            <span>Details &amp; Watch in India</span>
-          </button>
-
-          <button
-            type="button"
-            className={`exhibitionBtn exhibitionBtn--secondary ${
-              saved ? "exhibitionBtn--saved" : ""
-            }`}
-            onClick={() => onToggleWatchlist(movie)}
-          >
-            {saved ? <Check size={16} /> : <Bookmark size={16} />}
-            <span>{saved ? "Saved" : "Save"}</span>
-          </button>
-
-          {pool.length > 1 && (
+          <div className="heroActions">
             <button
               type="button"
-              className="exhibitionBtn exhibitionBtn--icon"
-              onClick={handleShuffle}
-              aria-label="Next featured film"
-              title="Next featured film"
+              className="heroBtn heroBtn--primary"
+              onClick={() => onSelectMovie(movie)}
             >
-              <Shuffle size={15} />
+              <Info size={16} />
+              <span>Details</span>
             </button>
-          )}
-        </div>
-      </div>
 
-      <figure className="exhibitionMedia">
-        {backdropUrl && (
-          <img
-            className="exhibitionStill"
-            src={backdropUrl}
-            alt={`${title} still frame`}
-          />
-        )}
-      </figure>
+            <button
+              type="button"
+              className={`heroBtn heroBtn--secondary ${
+                saved ? "heroBtn--saved" : ""
+              }`}
+              onClick={() => onToggleWatchlist(movie)}
+            >
+              {saved ? <Check size={16} /> : <Bookmark size={16} />}
+              <span>{saved ? "Saved" : "Watchlist"}</span>
+            </button>
+
+            {pool.length > 1 && (
+              <button
+                type="button"
+                className="heroBtn heroBtn--icon"
+                onClick={handleShuffle}
+                aria-label="Next featured title"
+                title="Next featured title"
+              >
+                <Shuffle size={15} />
+              </button>
+            )}
+          </div>
+        </div>
+
+        <figure className="heroMedia">
+          {backdropUrl && (
+            <img
+              className="heroStill"
+              src={backdropUrl}
+              alt={`${title} still frame`}
+            />
+          )}
+        </figure>
+      </div>
     </section>
   );
 }

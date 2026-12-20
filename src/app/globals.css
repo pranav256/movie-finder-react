@@ -1,30 +1,38 @@
-/* Eidova Website Theme: draft-poster-exchange (Dark Exhibition Edition) */
+/* Pitch-Black Vercel × Apple TV+ × Max */
 :root {
-  --site-background: #1e251f;
-  --site-ink: #edf1e6;
-  --site-surface: #28302a;
-  --site-surface-alt: #191f1a;
-  --site-muted: #bfccb8;
-  --site-rule: #899881;
-  --site-rule-subtle: rgba(137, 152, 129, 0.35);
-  --site-action: #d4f59b;
-  --site-action-ink: #243319;
+  --site-background: #000000;
+  --site-surface: #0a0a0a;
+  --site-surface-elevated: #121212;
+  --site-surface-hover: #1a1a1a;
+  --site-ink: #ededed;
+  --site-muted: #8a8a8a;
+  --site-dim: #5c5c5c;
+  --site-action: #ffffff;
+  --site-action-ink: #000000;
+  --site-rule: rgba(255, 255, 255, 0.1);
+  --site-rule-strong: rgba(255, 255, 255, 0.22);
+  --site-rule-subtle: rgba(255, 255, 255, 0.06);
+  --key-signal: #e50914;
+  --key-shadow: rgba(0, 0, 0, 0.8);
 
-  --px-art-blue: #1836c1;
-  --px-art-acid: #d9ff76;
-  --px-art-pink: #f2a7d8;
-  --px-art-carbon: #19191c;
-  --px-art-stock: #ede9d6;
+  --rating-high: #ededed;
+  --rating-mid: #a3a3a3;
+  --rating-low: #737373;
 
-  --rating-high: #d4f59b;
-  --rating-mid: #f6c453;
-  --rating-low: #f28b82;
+  --radius-sm: 0.45rem;
+  --radius-md: 0.65rem;
+  --radius-lg: 0.85rem;
+  --radius-xl: 1.1rem;
+  --radius-pill: 624.9375rem;
 
-  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
-  --site-gutter: clamp(1rem, 3.5vw, 3.5rem);
-  --content-max: 96rem;
-  --nav-height: 4.5rem;
-  --transition-fast: 140ms cubic-bezier(0.22, 1, 0.36, 1);
+  --font-sans: var(--font-inter), "SF Pro Display", -apple-system,
+    BlinkMacSystemFont, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --site-gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --content-max: 90rem;
+  --nav-height: 4rem;
+  --transition-fast: 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-med: 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 *,
@@ -38,6 +46,7 @@
 html {
   scroll-behavior: smooth;
   color-scheme: dark;
+  background-color: #000000;
 }
 
 body {
@@ -58,7 +67,6 @@ button,
 input {
   font: inherit;
   color: inherit;
-  border-radius: 0;
 }
 
 button {
@@ -73,7 +81,7 @@ a {
 }
 
 :focus-visible {
-  outline: 0.125rem solid var(--site-action);
+  outline: 0.125rem solid #ffffff;
   outline-offset: 0.125rem;
 }
 
@@ -81,13 +89,13 @@ a {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: var(--site-background);
+  background: #000000;
 }
 
 .mainContent {
   flex: 1;
   padding-top: var(--nav-height);
-  padding-bottom: 4rem;
+  padding-bottom: 5rem;
 }
 
 .topProgressTrack {
@@ -95,7 +103,7 @@ a {
   top: 0;
   left: 0;
   right: 0;
-  height: 0.1875rem;
+  height: 0.125rem;
   z-index: 1000;
   pointer-events: none;
 }
@@ -103,91 +111,104 @@ a {
 .topProgressBar {
   height: 100%;
   transform-origin: left center;
-  background: var(--px-art-acid);
+  background: #ffffff;
   transition: transform 220ms ease, opacity 220ms ease;
 }
 
+/* Apple TV+ / Vercel underline tab bar */
 .filterBar {
   max-width: var(--content-max);
   margin: 0 auto;
-  padding: 1.25rem var(--site-gutter) 0;
+  padding: 0 var(--site-gutter);
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: 1rem;
+  border-bottom: 0.0625rem solid var(--site-rule-subtle);
 }
 
 .filterGroup {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 1.5rem;
 }
 
 .filterPill {
-  height: 2.15rem;
-  padding: 0 0.85rem;
-  border: 0.0625rem solid var(--site-rule);
-  background: var(--site-surface);
+  position: relative;
+  height: 3rem;
+  padding: 0;
   color: var(--site-muted);
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  transition: border-color var(--transition-fast),
-    background-color var(--transition-fast), color var(--transition-fast);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition: color var(--transition-fast);
 }
 
 .filterPill:hover {
-  border-color: var(--site-ink);
   color: var(--site-ink);
 }
 
 .filterPill--active {
-  background: var(--site-action);
-  border-color: var(--site-action);
-  color: var(--site-action-ink);
+  color: #ffffff;
+}
+
+.filterPill--active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.0625rem;
+  height: 0.125rem;
+  background: #ffffff;
 }
 
 .filterHint {
   font-size: 0.78rem;
-  color: var(--site-muted);
+  color: var(--site-dim);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
 }
 
 .filterHint kbd {
   padding: 0.1rem 0.38rem;
+  border-radius: 0.25rem;
   border: 0.0625rem solid var(--site-rule);
-  background: var(--site-surface);
-  color: var(--site-ink);
-  font-family: inherit;
-  font-size: 0.74rem;
+  color: var(--site-muted);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
 }
 
 .backToTopBtn {
   position: fixed;
-  right: 1.25rem;
-  bottom: 1.25rem;
+  right: 1.5rem;
+  bottom: 1.5rem;
   z-index: 250;
   width: 2.5rem;
   height: 2.5rem;
-  background: var(--px-art-blue);
-  border: 0.0625rem solid var(--px-art-acid);
-  color: var(--px-art-acid);
+  border-radius: 50%;
+  background: rgba(18, 18, 18, 0.9);
+  backdrop-filter: blur(12px);
+  border: 0.0625rem solid var(--site-rule-strong);
+  color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: transform var(--transition-fast), opacity var(--transition-fast);
+  transition: transform var(--transition-fast),
+    background-color var(--transition-fast);
 }
 
 .backToTopBtn:hover {
+  background: #222222;
   transform: translateY(-0.15rem);
 }
 
 .appFooter {
-  border-top: 0.125rem solid var(--site-ink);
-  padding: 1.5rem var(--site-gutter);
-  color: var(--site-muted);
-  font-size: 0.82rem;
+  border-top: 0.0625rem solid var(--site-rule-subtle);
+  padding: 2rem var(--site-gutter);
+  color: var(--site-dim);
+  font-size: 0.78rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -199,13 +220,12 @@ a {
 }
 
 .appFooter a {
-  color: var(--site-ink);
-  text-decoration: underline;
-  text-underline-offset: 0.2rem;
+  color: var(--site-muted);
+  transition: color var(--transition-fast);
 }
 
 .appFooter a:hover {
-  color: var(--site-action);
+  color: #ffffff;
 }
 
 @media (prefers-reduced-motion: reduce) {

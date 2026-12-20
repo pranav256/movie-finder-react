@@ -105,12 +105,12 @@ export default function Navbar({
             ref={searchInputRef}
             type="search"
             className="searchInput"
-            placeholder="Search films & series... (press /)"
+            placeholder="Search films & series..."
             aria-label="Search movies and TV shows"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
           />
-          {searchQuery && (
+          {searchQuery ? (
             <button
               type="button"
               className="searchClearBtn"
@@ -119,6 +119,10 @@ export default function Navbar({
             >
               <X size={15} />
             </button>
+          ) : (
+            <kbd className="searchKbd" aria-hidden="true">
+              /
+            </kbd>
           )}
         </form>
 
