@@ -46,19 +46,11 @@ export default function Row({
   onLoadingChange,
   headerAction,
 }: RowProps) {
-  const [movies, setMovies] = useState<MediaItem[]>(items || []);
+  const [movies, setMovies] = useState<MediaItem[]>([]);
   const [loading, setLoading] = useState(Boolean(fetchUrl));
   const [error, setError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
   const trackRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (items) {
-      setMovies(items);
-      setLoading(false);
-      setError(null);
-    }
-  }, [items]);
 
   useEffect(() => {
     if (!fetchUrl) return;
@@ -79,7 +71,9 @@ export default function Row({
           setError("Could not load titles. Check your connection and retry.");
         }
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
         onLoadingChange?.(false);
       }
     }
@@ -95,8 +89,9 @@ export default function Row({
     el.scrollBy({ left: direction * offset, behavior: "smooth" });
   };
 
-  const isLoading = loadingProp || loading;
-  const activeError = errorProp || error;
+  const displayMovies = items ?? movies;
+  const isLoading = loadingProp || (Boolean(fetchUrl) && loading);
+  const activeError = errorProp ?? error;
 
   return (
     <section id={id} className="rowSection">
@@ -104,13 +99,15 @@ export default function Row({
         <div className="rowHeadingGroup">
           <h2 className="rowTitle">{title}</h2>
           {!isLoading && !activeError && (
-            <span className="rowCount">{countLabel || `${movies.length}`}</span>
+            <span className="rowCount">
+              {countLabel || `${displayMovies.length}`}
+            </span>
           )}
         </div>
 
         <div className="rowHeaderActions">
           {headerAction}
-          {!isGrid && !isLoading && !activeError && movies.length > 0 && (
+          {!isGrid && !isLoading && !activeError && displayMovies.length > 0 && (
             <div className="rowNavButtons">
               <button
                 type="button"
@@ -153,13 +150,13 @@ export default function Row({
             Retry
           </button>
         </div>
-      ) : movies.length === 0 ? (
+      ) : displayMovies.length === 0 ? (
         <div className="rowStateBox">
           <p>{emptyMessage}</p>
         </div>
       ) : (
         <div ref={trackRef} className={isGrid ? "rowGrid" : "rowTrack"}>
-          {movies.map((movie) => (
+          {displayMovies.map((movie) => (
             <Card
               key={`${movie.media_type || "m"}-${movie.id}`}
               movie={movie}

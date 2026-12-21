@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUp } from "lucide-react";
 import Navbar from "./Navbar";
 import Banner from "./Banner";
@@ -32,6 +32,7 @@ export default function MovieFinderApp() {
   const [mediaFilter, setMediaFilter] = useState<MediaFilter>("all");
   const [pendingLoads, setPendingLoads] = useState(0);
   const [showTopBtn, setShowTopBtn] = useState(false);
+  const immediateSearchRef = useRef(false);
 
   const { watchlist, isInWatchlist, toggleWatchlist, clearWatchlist } =
     useWatchlist();
@@ -47,20 +48,28 @@ export default function MovieFinderApp() {
     setPendingLoads((prev) => Math.max(0, prev + (isLoading ? 1 : -1)));
   }, []);
 
+  const resetSearchState = useCallback(() => {
+    setSubmittedQuery("");
+    setSearchResults([]);
+    setSearchTotal(0);
+    setSearchPage(1);
+    setSearchTotalPages(0);
+    setSearchError(null);
+    setSearching(false);
+  }, []);
+
   useEffect(() => {
     const trimmed = searchQuery.trim();
     if (!trimmed) {
-      setSubmittedQuery("");
-      setSearchResults([]);
-      setSearchTotal(0);
-      setSearchPage(1);
-      setSearchTotalPages(0);
-      setSearchError(null);
-      setSearching(false);
+      immediateSearchRef.current = false;
       return;
     }
 
+    const immediate = immediateSearchRef.current;
+    immediateSearchRef.current = false;
+    const delay = immediate ? 0 : 320;
     const controller = new AbortController();
+
     const timer = setTimeout(async () => {
       try {
         setSearching(true);
@@ -78,9 +87,11 @@ export default function MovieFinderApp() {
           );
         }
       } finally {
-        setSearching(false);
+        if (!controller.signal.aborted) {
+          setSearching(false);
+        }
       }
-    }, 320);
+    }, delay);
 
     return () => {
       clearTimeout(timer);
@@ -111,22 +122,37 @@ export default function MovieFinderApp() {
     }
   }, [submittedQuery, loadingMore, searchPage, searchTotalPages]);
 
-  const handleSearchSubmit = useCallback((query: string) => {
-    const trimmed = query.trim();
-    if (!trimmed) return;
-    setShowWatchlistOnly(false);
-    setSubmittedQuery(trimmed);
-  }, []);
+  const handleSearchChange = useCallback(
+    (val: string) => {
+      setSearchQuery(val);
+      if (showWatchlistOnly && val.trim()) {
+        setShowWatchlistOnly(false);
+      }
+      if (!val.trim()) {
+        resetSearchState();
+      }
+    },
+    [showWatchlistOnly, resetSearchState]
+  );
+
+  const handleSearchSubmit = useCallback(
+    (query: string) => {
+      const trimmed = query.trim();
+      if (!trimmed) return;
+      setShowWatchlistOnly(false);
+      if (submittedQuery === trimmed && !searchError && searchResults.length > 0) {
+        return;
+      }
+      immediateSearchRef.current = true;
+      setSearchAttempt((n) => n + 1);
+    },
+    [submittedQuery, searchError, searchResults.length]
+  );
 
   const handleClearSearch = useCallback(() => {
     setSearchQuery("");
-    setSubmittedQuery("");
-    setSearchResults([]);
-    setSearchTotal(0);
-    setSearchPage(1);
-    setSearchTotalPages(0);
-    setSearchError(null);
-  }, []);
+    resetSearchState();
+  }, [resetSearchState]);
 
   const visibleCategories = useMemo(() => {
     if (mediaFilter === "all") return CATEGORIES;
@@ -158,12 +184,7 @@ export default function MovieFinderApp() {
 
       <Navbar
         searchQuery={searchQuery}
-        onSearchChange={(val) => {
-          setSearchQuery(val);
-          if (showWatchlistOnly && val.trim()) {
-            setShowWatchlistOnly(false);
-          }
-        }}
+        onSearchChange={handleSearchChange}
         onSearchSubmit={handleSearchSubmit}
         onClearSearch={handleClearSearch}
         watchlistCount={watchlist.length}

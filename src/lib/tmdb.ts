@@ -238,17 +238,52 @@ interface RawProvidersResponse {
   results?: Record<string, WatchProvidersRegion>;
 }
 
-export async function fetchWatchProvidersIn(
+export const DEFAULT_WATCH_REGION = "IN";
+export const PRIORITY_WATCH_REGIONS = [
+  "IN",
+  "US",
+  "GB",
+  "CA",
+  "AU",
+  "DE",
+  "FR",
+  "JP",
+];
+
+let regionDisplayNames: Intl.DisplayNames | null = null;
+
+export function formatRegionName(code: string): string {
+  try {
+    if (!regionDisplayNames) {
+      regionDisplayNames = new Intl.DisplayNames(["en"], { type: "region" });
+    }
+    return regionDisplayNames.of(code) || code;
+  } catch {
+    return code;
+  }
+}
+
+export function isSafeHttpUrl(url?: string): boolean {
+  if (!url) return false;
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+export async function fetchWatchProviders(
   id: number,
   mediaType: MediaType = "movie",
   signal?: AbortSignal
-): Promise<WatchProvidersRegion | null> {
+): Promise<Record<string, WatchProvidersRegion>> {
   try {
     const data = await fetchFromTmdb<RawProvidersResponse>(
       `/${mediaType}/${id}/watch/providers`,
       signal
     );
-    return data.results?.IN || null;
+    return data.results || {};
   } catch (err) {
     if (err instanceof Error && err.name === "AbortError") throw err;
     const fallbackType: MediaType = mediaType === "movie" ? "tv" : "movie";
@@ -257,9 +292,9 @@ export async function fetchWatchProvidersIn(
         `/${fallbackType}/${id}/watch/providers`,
         signal
       );
-      return data.results?.IN || null;
+      return data.results || {};
     } catch {
-      return null;
+      return {};
     }
   }
 }

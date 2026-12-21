@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { Bookmark, Check, Film, Star } from "lucide-react";
 import {
   getImageUrl,
@@ -40,11 +41,14 @@ export default function Card({
         aria-label={`View details for ${title}`}
       >
         {posterUrl ? (
-          <img
+          <Image
             className="printPoster"
             src={posterUrl}
             alt={title}
+            width={342}
+            height={513}
             loading="lazy"
+            unoptimized
           />
         ) : (
           <div className="printFallback" aria-hidden="true">

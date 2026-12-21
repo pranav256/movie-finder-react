@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import Image from "next/image";
+import { useEffect, useMemo, useState } from "react";
 import {
   Bookmark,
   Calendar,
@@ -14,13 +15,17 @@ import {
   X,
 } from "lucide-react";
 import {
+  DEFAULT_WATCH_REGION,
+  PRIORITY_WATCH_REGIONS,
   fetchMediaDetails,
-  fetchWatchProvidersIn,
+  fetchWatchProviders,
+  formatRegionName,
   getImageUrl,
   getMediaTitle,
   getMediaYear,
   getRatingTone,
   inferMediaType,
+  isSafeHttpUrl,
 } from "@/lib/tmdb";
 import type {
   MediaDetails,
@@ -46,12 +51,13 @@ function ProviderGroup({ label, list }: ProviderGroupProps) {
           return (
             <span key={p.provider_id} className="providerChip">
               {logo && (
-                <img
+                <Image
                   className="providerLogo"
                   src={logo}
                   alt=""
                   width={20}
                   height={20}
+                  unoptimized
                 />
               )}
               <span>{p.provider_name}</span>
@@ -71,27 +77,33 @@ interface CustomModalProps {
   onToggleWatchlist: (movie: MediaItem) => void;
 }
 
-export default function CustomModal({
+interface ModalDialogProps {
+  movie: MediaItem;
+  onClose: () => void;
+  onSelectMovie: (movie: MediaItem) => void;
+  isSaved: boolean;
+  onToggleWatchlist: (movie: MediaItem) => void;
+  region: string;
+  onRegionChange: (region: string) => void;
+}
+
+function ModalDialog({
   movie,
   onClose,
   onSelectMovie,
   isSaved,
   onToggleWatchlist,
-}: CustomModalProps) {
+  region,
+  onRegionChange,
+}: ModalDialogProps) {
   const [details, setDetails] = useState<MediaDetails | null>(null);
-  const [providersIn, setProvidersIn] = useState<WatchProvidersRegion | null>(
-    null
-  );
-  const [providersLoading, setProvidersLoading] = useState(false);
+  const [providersByRegion, setProvidersByRegion] = useState<
+    Record<string, WatchProvidersRegion>
+  >({});
+  const [providersLoading, setProvidersLoading] = useState(true);
   const [showTrailer, setShowTrailer] = useState(false);
 
   useEffect(() => {
-    if (!movie) return;
-    setDetails(null);
-    setProvidersIn(null);
-    setShowTrailer(false);
-    setProvidersLoading(true);
-
     const controller = new AbortController();
     const mediaType = inferMediaType(movie);
 
@@ -103,8 +115,9 @@ export default function CustomModal({
         }
       });
 
-    fetchWatchProvidersIn(movie.id, mediaType, controller.signal)
-      .then((data) => setProvidersIn(data))
+    fetchWatchProviders(movie.id, mediaType, controller.signal)
+      .then((data) => setProvidersByRegion(data))
+      .catch(() => setProvidersByRegion({}))
       .finally(() => {
         if (!controller.signal.aborted) {
           setProvidersLoading(false);
@@ -115,7 +128,6 @@ export default function CustomModal({
   }, [movie]);
 
   useEffect(() => {
-    if (!movie) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
@@ -127,9 +139,22 @@ export default function CustomModal({
       document.body.style.overflow = prevOverflow;
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [movie, onClose]);
+  }, [onClose]);
 
-  if (!movie) return null;
+  const regionOptions = useMemo(() => {
+    const available = Object.keys(providersByRegion).filter((code) => {
+      const entry = providersByRegion[code];
+      return Boolean(
+        entry?.flatrate?.length || entry?.rent?.length || entry?.buy?.length
+      );
+    });
+    const combined = new Set<string>([
+      region,
+      ...PRIORITY_WATCH_REGIONS.filter((c) => available.includes(c)),
+      ...available.sort(),
+    ]);
+    return Array.from(combined);
+  }, [providersByRegion, region]);
 
   const active: MediaItem = details || movie;
   const title = getMediaTitle(active);
@@ -163,11 +188,12 @@ export default function CustomModal({
       )
     : null;
 
+  const activeProviders = providersByRegion[region] || null;
   const hasAnyProvider =
-    providersIn &&
-    (providersIn.flatrate?.length ||
-      providersIn.rent?.length ||
-      providersIn.buy?.length);
+    activeProviders &&
+    (activeProviders.flatrate?.length ||
+      activeProviders.rent?.length ||
+      activeProviders.buy?.length);
 
   return (
     <div
@@ -209,7 +235,14 @@ export default function CustomModal({
         <div className="modalBody">
           <div className="modalPosterCol">
             {posterUrl ? (
-              <img className="modalPoster" src={posterUrl} alt={title} />
+              <Image
+                className="modalPoster"
+                src={posterUrl}
+                alt={title}
+                width={500}
+                height={750}
+                unoptimized
+              />
             ) : (
               <div className="modalPosterFallback">
                 <Film size={32} />
@@ -291,31 +324,48 @@ export default function CustomModal({
                   <Tv size={14} />
                   Where to Watch
                 </h3>
-                {providersIn?.link && (
-                  <a
-                    href={providersIn.link}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="providerExternalLink"
+                <div className="modalSectionHeaderRight">
+                  <select
+                    className="providerRegionSelect"
+                    aria-label="Watch provider region"
+                    value={region}
+                    onChange={(e) => onRegionChange(e.target.value)}
                   >
-                    <span>Official Links</span>
-                    <ExternalLink size={12} />
-                  </a>
-                )}
+                    {regionOptions.map((code) => (
+                      <option key={code} value={code}>
+                        {formatRegionName(code)} ({code})
+                      </option>
+                    ))}
+                  </select>
+                  {isSafeHttpUrl(activeProviders?.link) && (
+                    <a
+                      href={activeProviders!.link}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="providerExternalLink"
+                    >
+                      <span>Official Links</span>
+                      <ExternalLink size={12} />
+                    </a>
+                  )}
+                </div>
               </div>
 
               {providersLoading ? (
                 <p className="providerStatusText">Checking availability...</p>
               ) : hasAnyProvider ? (
                 <div className="providerGroups">
-                  <ProviderGroup label="Stream" list={providersIn?.flatrate} />
-                  <ProviderGroup label="Rent" list={providersIn?.rent} />
-                  <ProviderGroup label="Buy" list={providersIn?.buy} />
+                  <ProviderGroup
+                    label="Stream"
+                    list={activeProviders?.flatrate}
+                  />
+                  <ProviderGroup label="Rent" list={activeProviders?.rent} />
+                  <ProviderGroup label="Buy" list={activeProviders?.buy} />
                 </div>
               ) : (
                 <p className="providerStatusText">
-                  No streaming or rental providers listed on TMDB for this
-                  title.
+                  No streaming or rental providers listed on TMDB for{" "}
+                  {formatRegionName(region)}.
                 </p>
               )}
             </div>
@@ -354,5 +404,30 @@ export default function CustomModal({
         </div>
       </div>
     </div>
+  );
+}
+
+export default function CustomModal({
+  movie,
+  onClose,
+  onSelectMovie,
+  isSaved,
+  onToggleWatchlist,
+}: CustomModalProps) {
+  const [region, setRegion] = useState(DEFAULT_WATCH_REGION);
+
+  if (!movie) return null;
+
+  return (
+    <ModalDialog
+      key={`${inferMediaType(movie)}-${movie.id}`}
+      movie={movie}
+      onClose={onClose}
+      onSelectMovie={onSelectMovie}
+      isSaved={isSaved}
+      onToggleWatchlist={onToggleWatchlist}
+      region={region}
+      onRegionChange={setRegion}
+    />
   );
 }

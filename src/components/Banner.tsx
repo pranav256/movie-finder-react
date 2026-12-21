@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import { Bookmark, Check, Info, Shuffle, Star } from "lucide-react";
 import {
@@ -167,10 +168,14 @@ export default function Banner({
 
         <figure className="heroMedia">
           {backdropUrl && (
-            <img
+            <Image
               className="heroStill"
               src={backdropUrl}
               alt={`${title} still frame`}
+              width={1280}
+              height={720}
+              priority
+              unoptimized
             />
           )}
         </figure>

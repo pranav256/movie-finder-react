@@ -1,33 +1,88 @@
 import { NextRequest, NextResponse } from "next/server";
 
 const TMDB_BASE_URL = "https://api.themoviedb.org/3";
-const API_KEY =
-  process.env.TMDB_API_KEY || "3fd2be6f0c70a2a598f084ddfb75487c";
 
-const ALLOWED_PREFIXES = [
-  "/trending/",
-  "/discover/",
-  "/movie/",
-  "/tv/",
-  "/search/multi",
+const ALLOWED_PATH_PATTERNS = [
+  /^\/trending\/(all|movie|tv)\/(day|week)$/,
+  /^\/discover\/(movie|tv)$/,
+  /^\/movie\/(top_rated|[1-9]\d*(?:\/watch\/providers)?)$/,
+  /^\/tv\/(top_rated|[1-9]\d*(?:\/watch\/providers)?)$/,
+  /^\/search\/multi$/,
 ];
 
-export async function GET(request: NextRequest) {
-  const path = request.nextUrl.searchParams.get("path");
+function buildTmdbTargetUrl(rawPath: string | null, apiKey: string): string | null {
+  if (
+    !rawPath ||
+    !rawPath.startsWith("/") ||
+    rawPath.startsWith("//") ||
+    /[\\@\r\n\0]/.test(rawPath)
+  ) {
+    return null;
+  }
+
+  const [rawPathname] = rawPath.split(/[?#]/, 1);
+  let decodedPathname: string;
+  try {
+    decodedPathname = decodeURIComponent(rawPathname);
+  } catch {
+    return null;
+  }
 
   if (
-    !path ||
-    !path.startsWith("/") ||
-    !ALLOWED_PREFIXES.some((prefix) => path.startsWith(prefix))
+    decodedPathname.includes("\\") ||
+    decodedPathname
+      .split("/")
+      .some((segment) => segment === "." || segment === "..")
   ) {
+    return null;
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(rawPath, "https://api.themoviedb.org");
+  } catch {
+    return null;
+  }
+
+  if (
+    parsed.origin !== "https://api.themoviedb.org" ||
+    parsed.hash !== "" ||
+    !ALLOWED_PATH_PATTERNS.some((pattern) => pattern.test(parsed.pathname))
+  ) {
+    return null;
+  }
+
+  const query = new URLSearchParams();
+  parsed.searchParams.forEach((value, key) => {
+    if (key.toLowerCase() !== "api_key") {
+      query.append(key, value);
+    }
+  });
+  query.set("api_key", apiKey);
+
+  return `${TMDB_BASE_URL}${parsed.pathname}?${query.toString()}`;
+}
+
+export async function GET(request: NextRequest) {
+  const apiKey = process.env.TMDB_API_KEY?.trim();
+  if (!apiKey) {
+    return NextResponse.json(
+      { error: "Server configuration error: TMDB_API_KEY is not configured" },
+      { status: 500 }
+    );
+  }
+
+  const targetUrl = buildTmdbTargetUrl(
+    request.nextUrl.searchParams.get("path"),
+    apiKey
+  );
+
+  if (!targetUrl) {
     return NextResponse.json(
       { error: "Invalid TMDB endpoint path" },
       { status: 400 }
     );
   }
-
-  const separator = path.includes("?") ? "&" : "?";
-  const targetUrl = `${TMDB_BASE_URL}${path}${separator}api_key=${API_KEY}`;
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 7000);

@@ -13,7 +13,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "MovieFinder — Film & Series Exhibition Index",
   description:
-    "Discover trending films, series, ratings, official trailers, and where to watch legally in India.",
+    "Discover trending films, series, ratings, official trailers, and where to watch legally by region.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
